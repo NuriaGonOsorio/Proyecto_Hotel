@@ -11,7 +11,7 @@ console.log("app.js cargado correctamente");
 mostrarEstado("app.js cargado correctamente");
 
 
-// 1.1. 
+// 1.1. Objetos literales
 // Configuracion comun para todas las facturas.
 const configuracion = Object.freeze({
     iva: 0.10,
@@ -76,8 +76,8 @@ pintarFicha("#ficha-principal", `Factura ${facturaDeEstancia.numero}`, {
     Cliente: facturaDeEstancia.cliente.nombre,
     NIF: facturaDeEstancia.cliente.nif,
     Emisor: facturaDeEstancia.emisor.nombre,
-    "Fecha de entrada": facturaDeEstancia.estancia.fechaEntrada,
-    "Fecha de salida": facturaDeEstancia.estancia.fechaSalida,
+    "Fecha entrada": facturaDeEstancia.estancia.fechaEntrada,
+    "Fecha salida": facturaDeEstancia.estancia.fechaSalida,
     Concepto: facturaDeEstancia.concepto,
     "Noches": facturaDeEstancia.noches,
     "Precio unitario": `${facturaDeEstancia.precioUnitario} ${configuracion.moneda}`,
@@ -85,3 +85,52 @@ pintarFicha("#ficha-principal", `Factura ${facturaDeEstancia.numero}`, {
 });
 
 
+// 1.2 Referencias y copia
+// Alias: no copia nada, apunta al mismo objeto
+const alias = facturaDeEstancia;  
+console.log(alias === facturaDeEstancia);  // true
+
+// Copia superficial: objeto nuevo, pero los objetos anidados se comparten
+const copiaSuperficial = {...facturaDeEstancia};
+console.log(copiaSuperficial === facturaDeEstancia);  // false
+console.log(copiaSuperficial.cliente === facturaDeEstancia.cliente);  // true
+
+// structuredClone(): copia tambien los objetos anidados
+const duplicado = structuredClone(facturaDeEstancia);
+console.log(duplicado.cliente === facturaDeEstancia.cliente);  // false
+
+duplicado.numero = "F-2027-0002";
+duplicado.noches = 2;
+duplicado.cliente.email = "martina@gmail.com";
+
+// Exigencia propia, misma reserva cambiando fechas
+duplicado.estancia.fechaEntrada = "2027-01-14";
+duplicado.estancia.fechaSalida = "2027-01-16";
+
+console.log(facturaDeEstancia.cliente.email);  // juan@gmail.com
+console.log(duplicado.cliente.email);          // martina@gmail.com
+
+
+// Mostrar el duplicado en #oferta
+const importeDuplicado = duplicado.noches * duplicado.precioUnitario;
+
+pintarFicha("#oferta", `Factura ${duplicado.numero}`, {
+    Fecha: duplicado.fecha,
+    Cliente: duplicado.cliente.nombre,
+    Email: duplicado.cliente.email,
+    NIF: duplicado.cliente.nif,
+    Emisor: duplicado.emisor.nombre,
+    "Fecha entrada": duplicado.estancia.fechaEntrada,
+    "Fecha salida": duplicado.estancia.fechaSalida,
+    Concepto: duplicado.concepto,
+    "Noches": duplicado.noches,
+    "Precio unitario": `${duplicado.precioUnitario} ${configuracion.moneda}`,
+    Importe: `${importeDuplicado} ${configuracion.moneda}`
+});
+
+// Porque no era suficiente con ...
+/*
+El operador ... solo copia el primer nivel. Las propiedades cliente, emisor y estancia son objetos,
+y en la copia siguen apuntando a los mismos objetos que en la original. Si cambiara copiaSuperficial.cliente.email
+o copiaSuperficial.estancia.fechaEntrada, tambien cambiaria la factura original. 
+*/
