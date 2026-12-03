@@ -108,6 +108,16 @@ duplicado.cliente.email = "martina@gmail.com";
 duplicado.estancia.fechaEntrada = "2027-01-14";
 duplicado.estancia.fechaSalida = "2027-01-16";
 
+duplicado.cliente.direccionEnvio = {
+    ciudad: "Granada"
+};
+
+duplicado.cliente.telefono = "600123456";
+
+duplicado.cliente.empresa = {
+    nombre: "Viajes del Sur S.L."
+};
+
 console.log(facturaDeEstancia.cliente.email);  // juan@gmail.com
 console.log(duplicado.cliente.email);          // martina@gmail.com
 
@@ -189,6 +199,9 @@ function pintarFacturas() {
     Concepto: facturaDeEstancia.concepto,
     "Noches": facturaDeEstancia.noches,
     "Precio unitario": `${facturaDeEstancia.precioUnitario} ${configuracion.moneda}`,
+    "Envio a": facturaDeEstancia.cliente.direccionEnvio?.ciudad ?? "Sin indicar",
+    "Telefono": facturaDeEstancia.cliente.telefono ?? "Sin indicar",
+    "Empresa": facturaDeEstancia.cliente.empresa?.nombre ?? "Particular",
     Base: `${facturaDeEstancia.calcularBase()} ${configuracion.moneda}`,
     IVA: `${facturaDeEstancia.calcularIva()} ${configuracion.moneda}`,
     "Tasa turística": `${facturaDeEstancia.calcularTasaTuristica()} ${configuracion.moneda}`,
@@ -202,6 +215,9 @@ function pintarFacturas() {
     "Fecha salida": duplicado.estancia.fechaSalida,
     Concepto: duplicado.concepto,
     "Noches": duplicado.noches,
+    "Envio a": duplicado.cliente.direccionEnvio?.ciudad ?? "Sin indicar",
+    "Teléfono": duplicado.cliente.telefono ?? "Sin indicar",
+    "Empresa": duplicado.cliente.empresa?.nombre ?? "Particular",
     "Precio unitario": `${duplicado.precioUnitario} ${configuracion.moneda}`,
     "Tasa turística": `${duplicado.calcularTasaTuristica()} ${configuracion.moneda}`,
     Total: `${duplicado.calcularTotal()} ${configuracion.moneda}`    
@@ -222,3 +238,12 @@ botonRecalcular.addEventListener("click", () => {
     pintarFacturas();
     mostrarEstado(`Total recalculado: ${facturaDeEstancia.calcularTotal()} ${configuracion.moneda}`);
 }); 
+
+
+// 1.4 Encadenamiento opcional ?
+// console.log(facturaDeEstancia.cliente.direccion.ciudad);    // TypeError: direccion es undifined
+console.log(facturaDeEstancia.cliente.direccionEnvio?.ciudad ?? "Sin indicar");
+
+// Llamada a un método que no existe.
+// al poner?.() no se produce ningún error.
+facturaDeEstancia.aplicarDescuento?.();
