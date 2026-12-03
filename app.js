@@ -71,6 +71,7 @@ delete facturaDeEstancia.notaInterna;                // Eliminar
 const importe = facturaDeEstancia.noches * facturaDeEstancia.precioUnitario;
 
 // Pintar ficha de la factura
+
 pintarFicha("#ficha-principal", `Factura ${facturaDeEstancia.numero}`, {
     Fecha: facturaDeEstancia.fecha,
     Cliente: facturaDeEstancia.cliente.nombre,
@@ -134,3 +135,90 @@ El operador ... solo copia el primer nivel. Las propiedades cliente, emisor y es
 y en la copia siguen apuntando a los mismos objetos que en la original. Si cambiara copiaSuperficial.cliente.email
 o copiaSuperficial.estancia.fechaEntrada, tambien cambiaria la factura original. 
 */
+
+// 1.3 Metodos y this
+// Crear el objeto operaciones con los metodos de calculo de la factura
+const operaciones = {
+    calcularBase() {
+        return this.noches * this.precioUnitario;
+    },
+    calcularIva() {
+        return this.calcularBase() * configuracion.iva;
+    },
+    calcularTasaTuristica() {
+        return this.noches * 1; 
+    },
+    calcularTotal() {
+        return this.calcularBase() + this.calcularIva() + this.calcularTasaTuristica();
+    }
+}; 
+
+// Asignar los metodos al objeto facturaDeEstancia
+facturaDeEstancia.calcularBase = operaciones.calcularBase;
+facturaDeEstancia.calcularIva = operaciones.calcularIva;
+facturaDeEstancia.calcularTasaTuristica = operaciones.calcularTasaTuristica;
+facturaDeEstancia.calcularTotal = operaciones.calcularTotal;
+
+duplicado.calcularBase = operaciones.calcularBase;
+duplicado.calcularIva = operaciones.calcularIva;
+duplicado.calcularTasaTuristica = operaciones.calcularTasaTuristica;
+duplicado.calcularTotal = operaciones.calcularTotal;
+
+console.log(facturaDeEstancia.calcularBase());  // 840 (7 noches * 120 €/noche)
+console.log(duplicado.calcularBase());          // 240 (2 noches * 120 €/noche)
+
+
+console.log(facturaDeEstancia.calcularIva());    // 84 (10% de 840)
+console.log(duplicado.calcularIva());            // 24 (10% de 240)
+
+console.log(facturaDeEstancia.calcularTasaTuristica());  // 7 (7 noches * 1 €/noche)
+console.log(duplicado.calcularTasaTuristica());          // 2 (2 noches * 1 €/noche)
+
+console.log(facturaDeEstancia.calcularTotal());  // 931 (840 + 84 + 7)
+console.log(duplicado.calcularTotal());          // 266 (240 + 24 + 2)
+
+
+function pintarFacturas() {
+    pintarFicha("#ficha-principal", `Factura ${facturaDeEstancia.numero}`, {
+    Fecha: facturaDeEstancia.fecha,
+    Cliente: facturaDeEstancia.cliente.nombre,
+    NIF: facturaDeEstancia.cliente.nif,
+    Emisor: facturaDeEstancia.emisor.nombre,
+    "Fecha entrada": facturaDeEstancia.estancia.fechaEntrada,
+    "Fecha salida": facturaDeEstancia.estancia.fechaSalida,
+    Concepto: facturaDeEstancia.concepto,
+    "Noches": facturaDeEstancia.noches,
+    "Precio unitario": `${facturaDeEstancia.precioUnitario} ${configuracion.moneda}`,
+    Base: `${facturaDeEstancia.calcularBase()} ${configuracion.moneda}`,
+    IVA: `${facturaDeEstancia.calcularIva()} ${configuracion.moneda}`,
+    "Tasa turística": `${facturaDeEstancia.calcularTasaTuristica()} ${configuracion.moneda}`,
+    Total: `${facturaDeEstancia.calcularTotal()} ${configuracion.moneda}`
+    });
+    
+    pintarFicha("#oferta", `Factura ${duplicado.numero}`, {
+    Cliente: duplicado.cliente.nombre,
+    Email: duplicado.cliente.email,
+    "Fecha entrada": duplicado.estancia.fechaEntrada,
+    "Fecha salida": duplicado.estancia.fechaSalida,
+    Concepto: duplicado.concepto,
+    "Noches": duplicado.noches,
+    "Precio unitario": `${duplicado.precioUnitario} ${configuracion.moneda}`,
+    "Tasa turística": `${duplicado.calcularTasaTuristica()} ${configuracion.moneda}`,
+    Total: `${duplicado.calcularTotal()} ${configuracion.moneda}`    
+    });
+}
+
+pintarFacturas();
+
+
+const botonRecalcular = document.querySelector("#recalcular");
+
+// Esto falla ya que pasamos el metodo directamente como referencia, por lo tanto se desvincula del objeto facturaDeEstancia.
+// Cuando se ejecuta la funcion el this apunta al elemento HTML del boton, por lo que this.subtotal y this.iva serian undefined.
+// botonRecalcular.addEventListener("click", facturaDeEstancia.calcularTotal); 
+
+botonRecalcular.addEventListener("click", () => {
+    facturaDeEstancia.noches += 1;
+    pintarFacturas();
+    mostrarEstado(`Total recalculado: ${facturaDeEstancia.calcularTotal()} ${configuracion.moneda}`);
+}); 
